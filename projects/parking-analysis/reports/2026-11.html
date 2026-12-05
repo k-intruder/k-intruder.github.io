@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko"><head>
+<script src="../../../assets/auth.js" data-guard="parking-analysis"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026년 11월 방문차량 통계 대시보드</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--navy:#173b70}
+*{box-sizing:border-box} body{margin:0;font-family:Pretendard,"Noto Sans KR","Malgun Gothic",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1300px;margin:auto;padding:28px 20px 60px} .hero{background:linear-gradient(135deg,#173b70,#285ba6);color:#fff;padding:30px 32px;border-radius:22px}
+.hero h1{margin:0 0 10px;font-size:30px} .hero p{margin:5px 0;color:#dbeafe;line-height:1.6}
+.notice{margin:16px 0;padding:14px 16px;background:#fff7ed;border-left:4px solid #f59e0b;border-radius:10px;color:#7c2d12;line-height:1.65}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:18px 0 26px} .kpi,.card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 12px rgba(15,23,42,.04)}
+.kpi{padding:17px} .kpi .l{font-size:12px;color:var(--muted)} .kpi .v{font-size:23px;font-weight:800;margin-top:6px} .kpi .s{font-size:12px;color:var(--muted);margin-top:4px}
+.good{color:#0f766e} .bad{color:#b45309}
+.section{margin-top:28px} .section h2{margin:0 0 6px;font-size:22px} .section>p{margin:0 0 14px;color:var(--muted);line-height:1.65}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px} .card{padding:18px} .card.wide{grid-column:1/-1} .card h3{margin:0 0 4px;font-size:17px}
+.hint{color:var(--muted);font-size:12px} .chart{height:350px} .chart.short{height:300px}
+.insight{margin-top:8px;padding:11px 13px;background:#f8fafc;border-radius:10px;line-height:1.6;color:#475569;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13px} th,td{padding:10px;border-bottom:1px solid var(--line);text-align:center} th{background:#f8fafc;position:sticky;top:0}
+tr.over td:nth-child(5){color:#b45309;font-weight:700} tr.near td:nth-child(5){color:var(--muted)}
+.tablewrap{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+table.sortable th{cursor:pointer;user-select:none;white-space:nowrap} table.sortable th:hover{background:#eef2f7}
+table.sortable th[data-sort=asc]::after{content:" ▲";font-size:10px;color:var(--navy)} table.sortable th[data-sort=desc]::after{content:" ▼";font-size:10px;color:var(--navy)}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 10px;font-size:13px} .controls select{padding:5px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+@media print{.sort-controls{display:none}}
+.footer{margin-top:26px;color:var(--muted);font-size:12px;line-height:1.7}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.card.wide{grid-column:auto}.hero{padding:22px}.hero h1{font-size:24px}}
+@media print{body{background:#fff}.wrap{max-width:none;padding:10mm}.card,.kpi{box-shadow:none}.card{break-inside:avoid}.tablewrap{max-height:none;overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body>
+<nav class="report-nav" style="position:sticky;top:0;z-index:9999;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  padding:10px 16px;background:#0f172a;color:#e2e8f0;font:600 13px/1.4 system-ui,'Malgun Gothic',sans-serif">
+  <a href="../../../" style="color:#94a3b8;text-decoration:none">Portfolio</a><span aria-hidden="true">/</span>
+  <a href="../" style="color:#5eead4;text-decoration:none">방문차량 주차 분석</a><span aria-hidden="true">/</span>
+  <span>2026년 11월</span>
+  <button type="button" data-print style="margin-left:auto;padding:5px 12px;border:1px solid #334155;border-radius:6px;
+    background:#1e293b;color:#e2e8f0;font:inherit;cursor:pointer">인쇄 / PDF</button>
+</nav>
+<script src="../print.js"></script>
+<script src="../unmask.js" defer></script>
+
+<div class="wrap">
+<div class="hero"><h1>2026년 11월 방문차량 통계 대시보드</h1>
+<p>세대별 방문예약 차량의 실제 체류시간을 합산하여 7월 · 8월 · 9월 · 10월 · 11월 이용현황을 비교합니다.</p>
+<p>집계 기준: 입·출차 원자료 (방문예약)</p></div>
+<div class="notice"><b>집계 기준 안내:</b> 11월 통계는 입·출차 원자료에서 동·호가 확인되는 <b>방문예약 차량</b>의 체류시간만 세대별로 합산했습니다.
+현장입차는 세대 귀속이 어려워 세대별 80시간 통계에서는 제외하고 일별 입차 현황에만 반영했습니다. 출차 기록이 없는 방문예약 35건은 체류시간 0으로 계산됩니다.
+7·8월은 시스템 월별 집계 자료 기준이라 원자료 기준(9월~)과 일부 차이가 있을 수 있습니다.</div>
+<div class="kpis"><div class="kpi"><div class="l">11월 이용 세대</div><div class="v">478세대</div><div class="s"><span class="bad">전월 대비 ▼ 16세대</span></div></div><div class="kpi"><div class="l">11월 총 이용시간</div><div class="v">6,568.3h</div><div class="s"><span class="good">전월 대비 ▼ 324.2h</span></div></div><div class="kpi"><div class="l">세대 평균</div><div class="v">13.7h</div><div class="s"><span class="good">전월 대비 ▼ 0.2h</span></div></div><div class="kpi"><div class="l">중앙값</div><div class="v">5.2h</div><div class="s"><span class="good">전월 대비 ▼ 0.4h</span></div></div><div class="kpi"><div class="l">80시간 초과</div><div class="v">6세대 · 1.3%</div><div class="s"><span class="bad">전월 대비 ▲ 2세대</span></div></div><div class="kpi"><div class="l">80시간 근접 (60~80h)</div><div class="v">11세대</div><div class="s"><span class="good">전월 대비 ▼ 3세대</span></div></div></div>
+
+<div class="section"><h2>1. 월별 핵심지표 비교</h2><p>월별 운영 변화를 한눈에 볼 수 있도록 주요 지표를 비교합니다.</p><div class="grid">
+<div class="card"><h3>이용 세대수</h3><div id="houseChart" class="chart short"></div></div>
+<div class="card"><h3>총 이용시간</h3><div id="totalChart" class="chart short"></div></div>
+<div class="card"><h3>세대 평균 · 중앙값</h3><div id="avgChart" class="chart short"></div></div>
+<div class="card"><h3>80시간 초과 세대수 · 비율</h3><div id="overChart" class="chart short"></div></div>
+</div>
+<div class="insight">80시간 초과 세대는 7월 24 → 8월 5 → 9월 4 → 10월 4 → 11월 6세대로 바뀌었습니다. 80시간을 넘긴 세대는 <b>6세대(1.3%)</b>, 60~80시간 근접 세대는 <b>11세대</b>입니다.</div></div>
+
+<div class="section"><h2>2. 80시간 근접 세대 추이</h2><p>한도에 가까운 60~70시간, 70~80시간 구간과 초과 세대를 함께 봅니다.</p>
+<div class="card wide"><h3>월별 근접 · 초과 세대</h3><div id="nearChart" class="chart"></div></div></div>
+
+<div class="section"><h2>3. 이용시간 구간 분포 비교</h2><p>세대별 이용이 어느 시간대에 몰려 있는지 월별 비율로 비교합니다.</p>
+<div class="card wide"><h3>세대 이용시간 구간 비율</h3><div id="bandChart" class="chart"></div>
+<div class="insight">11월은 <b>1~10시간</b> 구간이 311세대(65.1%)로 가장 많습니다.</div></div></div>
+
+<div class="section"><h2>4. 11월 일별 입차 현황</h2><p>방문예약과 현장입차를 포함한 모든 입차 기록입니다.</p><div class="grid">
+<div class="card wide"><h3>일별 입차 건수</h3><div id="dailyChart" class="chart"></div>
+<div class="insight">한 달 입차 <b>2,644건</b>(일평균 88.1건) 중 방문예약이 86.7%입니다.
+가장 많았던 날은 <b>11/21(토) 139건</b>입니다.</div></div>
+<div class="card wide"><h3>요일별 일평균 입차</h3><div id="weekdayChart" class="chart short"></div></div>
+</div></div>
+
+<div class="section"><h2>5. 11월 동별 이용현황</h2><p>동별 평균·중앙값과 80시간 초과율을 함께 확인합니다. 999동·9999동은 시스템에 등록된 기타 계정입니다.</p>
+<div class="card wide"><h3>동별 평균 · 중앙값 · 80시간 초과율</h3><div id="buildingChart" class="chart"></div></div></div>
+
+<div class="section"><h2>6. 11월 80시간 초과 · 근접 세대</h2><p>개인정보 보호를 위해 호수 대신 무작위 익명 번호로 표시합니다.</p>
+<div class="card wide"><div class="tablewrap"><table><thead><tr><th>동</th><th data-reveal-text="호수">세대</th><th>이용시간</th><th>방문 횟수</th><th>80시간 대비</th></tr></thead>
+<tbody><tr class="over"><td>108동</td><td data-unit="익명 136">익명 136</td><td>235.9시간</td><td>7회</td><td>초과 155.9시간</td></tr><tr class="over"><td>106동</td><td data-unit="익명 463">익명 463</td><td>98.5시간</td><td>12회</td><td>초과 18.5시간</td></tr><tr class="over"><td>105동</td><td data-unit="익명 027">익명 027</td><td>88.0시간</td><td>26회</td><td>초과 8.0시간</td></tr><tr class="over"><td>103동</td><td data-unit="익명 267">익명 267</td><td>87.6시간</td><td>7회</td><td>초과 7.6시간</td></tr><tr class="over"><td>999동</td><td data-unit="익명 218">익명 218</td><td>82.8시간</td><td>34회</td><td>초과 2.8시간</td></tr><tr class="over"><td>105동</td><td data-unit="익명 004">익명 004</td><td>80.7시간</td><td>13회</td><td>초과 0.7시간</td></tr><tr class="near"><td>104동</td><td data-unit="익명 062">익명 062</td><td>79.9시간</td><td>6회</td><td>잔여 0.1시간</td></tr><tr class="near"><td>107동</td><td data-unit="익명 157">익명 157</td><td>78.7시간</td><td>9회</td><td>잔여 1.3시간</td></tr><tr class="near"><td>107동</td><td data-unit="익명 042">익명 042</td><td>76.7시간</td><td>14회</td><td>잔여 3.3시간</td></tr><tr class="near"><td>102동</td><td data-unit="익명 390">익명 390</td><td>75.2시간</td><td>4회</td><td>잔여 4.8시간</td></tr><tr class="near"><td>102동</td><td data-unit="익명 375">익명 375</td><td>72.8시간</td><td>8회</td><td>잔여 7.2시간</td></tr><tr class="near"><td>105동</td><td data-unit="익명 297">익명 297</td><td>72.2시간</td><td>18회</td><td>잔여 7.8시간</td></tr><tr class="near"><td>106동</td><td data-unit="익명 205">익명 205</td><td>68.5시간</td><td>2회</td><td>잔여 11.5시간</td></tr><tr class="near"><td>105동</td><td data-unit="익명 110">익명 110</td><td>68.5시간</td><td>11회</td><td>잔여 11.5시간</td></tr><tr class="near"><td>104동</td><td data-unit="익명 402">익명 402</td><td>68.5시간</td><td>6회</td><td>잔여 11.5시간</td></tr><tr class="near"><td>103동</td><td data-unit="익명 047">익명 047</td><td>64.8시간</td><td>8회</td><td>잔여 15.2시간</td></tr><tr class="near"><td>106동</td><td data-unit="익명 087">익명 087</td><td>60.1시간</td><td>3회</td><td>잔여 19.9시간</td></tr></tbody></table></div></div></div>
+
+
+<div class="footer">※ 방문예약 차량의 입·출차 기록상 체류시간을 세대별로 합산한 값이며, 관리 시스템의 월별 집계와는 산정 방식에 일부 차이가 있을 수 있습니다.<br>
+※ 현장입차는 세대별 귀속이 명확하지 않아 세대별 80시간 분석에서 제외했습니다.<br>
+※ 생성일 2026-12-05</div>
+</div>
+<script>
+const DATA={"months": [{"month": "7월", "households": 366, "totalHours": 9353.0, "mean": 25.55, "median": 10.0, "over80": 24, "overRate": 6.56, "max": 738.0, "bands": [190, 56, 57, 28, 11, 24], "near80": [6, 5]}, {"month": "8월", "households": 416, "totalHours": 7045.0, "mean": 16.94, "median": 8.5, "over80": 5, "overRate": 1.2, "max": 95.0, "bands": [229, 63, 72, 32, 15, 5], "near80": [8, 7]}, {"month": "9월", "households": 413, "totalHours": 4682.7, "mean": 11.34, "median": 4.75, "over80": 4, "overRate": 0.97, "max": 105.8, "bands": [282, 58, 38, 26, 5, 4], "near80": [2, 3]}, {"month": "10월", "households": 494, "totalHours": 6892.5, "mean": 13.95, "median": 5.59, "over80": 4, "overRate": 0.81, "max": 94.3, "bands": [302, 66, 72, 36, 14, 4], "near80": [8, 6]}, {"month": "11월", "households": 478, "totalHours": 6568.3, "mean": 13.74, "median": 5.21, "over80": 6, "overRate": 1.26, "max": 235.9, "bands": [311, 55, 59, 36, 11, 6], "near80": [5, 6]}], "bands": ["1~10", "11~20", "21~40", "41~60", "61~80", "80시간 초과"], "buildings": [{"building": "101동", "households": 83, "mean": 11.82, "median": 5.4, "over80": 0, "overRate": 0.0}, {"building": "102동", "households": 72, "mean": 12.47, "median": 4.3, "over80": 0, "overRate": 0.0}, {"building": "103동", "households": 23, "mean": 15.05, "median": 4.03, "over80": 1, "overRate": 4.35}, {"building": "104동", "households": 88, "mean": 11.5, "median": 5.07, "over80": 0, "overRate": 0.0}, {"building": "105동", "households": 63, "mean": 17.21, "median": 7.05, "over80": 2, "overRate": 3.17}, {"building": "106동", "households": 69, "mean": 13.22, "median": 5.45, "over80": 1, "overRate": 1.45}, {"building": "107동", "households": 43, "mean": 12.82, "median": 4.88, "over80": 0, "overRate": 0.0}, {"building": "108동", "households": 34, "mean": 18.97, "median": 6.75, "over80": 1, "overRate": 2.94}, {"building": "999동", "households": 2, "mean": 50.44, "median": 50.44, "over80": 1, "overRate": 50.0}, {"building": "9999동", "households": 1, "mean": 38.23, "median": 38.23, "over80": 0, "overRate": 0.0}], "daily": [{"date": "2026-11-01", "label": "11/1(일)", "reserved": 76, "walkin": 17}, {"date": "2026-11-02", "label": "11/2(월)", "reserved": 51, "walkin": 18}, {"date": "2026-11-03", "label": "11/3(화)", "reserved": 50, "walkin": 15}, {"date": "2026-11-04", "label": "11/4(수)", "reserved": 65, "walkin": 13}, {"date": "2026-11-05", "label": "11/5(목)", "reserved": 82, "walkin": 10}, {"date": "2026-11-06", "label": "11/6(금)", "reserved": 92, "walkin": 11}, {"date": "2026-11-07", "label": "11/7(토)", "reserved": 75, "walkin": 17}, {"date": "2026-11-08", "label": "11/8(일)", "reserved": 55, "walkin": 11}, {"date": "2026-11-09", "label": "11/9(월)", "reserved": 53, "walkin": 13}, {"date": "2026-11-10", "label": "11/10(화)", "reserved": 77, "walkin": 8}, {"date": "2026-11-11", "label": "11/11(수)", "reserved": 76, "walkin": 8}, {"date": "2026-11-12", "label": "11/12(목)", "reserved": 64, "walkin": 18}, {"date": "2026-11-13", "label": "11/13(금)", "reserved": 75, "walkin": 9}, {"date": "2026-11-14", "label": "11/14(토)", "reserved": 101, "walkin": 12}, {"date": "2026-11-15", "label": "11/15(일)", "reserved": 62, "walkin": 5}, {"date": "2026-11-16", "label": "11/16(월)", "reserved": 74, "walkin": 7}, {"date": "2026-11-17", "label": "11/17(화)", "reserved": 97, "walkin": 18}, {"date": "2026-11-18", "label": "11/18(수)", "reserved": 75, "walkin": 8}, {"date": "2026-11-19", "label": "11/19(목)", "reserved": 86, "walkin": 11}, {"date": "2026-11-20", "label": "11/20(금)", "reserved": 79, "walkin": 10}, {"date": "2026-11-21", "label": "11/21(토)", "reserved": 118, "walkin": 21}, {"date": "2026-11-22", "label": "11/22(일)", "reserved": 63, "walkin": 10}, {"date": "2026-11-23", "label": "11/23(월)", "reserved": 69, "walkin": 20}, {"date": "2026-11-24", "label": "11/24(화)", "reserved": 77, "walkin": 15}, {"date": "2026-11-25", "label": "11/25(수)", "reserved": 92, "walkin": 10}, {"date": "2026-11-26", "label": "11/26(목)", "reserved": 80, "walkin": 11}, {"date": "2026-11-27", "label": "11/27(금)", "reserved": 84, "walkin": 10}, {"date": "2026-11-28", "label": "11/28(토)", "reserved": 89, "walkin": 4}, {"date": "2026-11-29", "label": "11/29(일)", "reserved": 82, "walkin": 7}, {"date": "2026-11-30", "label": "11/30(월)", "reserved": 73, "walkin": 5}], "weekday": [{"day": "월", "avg": 76.6}, {"day": "화", "avg": 89.2}, {"day": "수", "avg": 86.8}, {"day": "목", "avg": 90.5}, {"day": "금", "avg": 92.5}, {"day": "토", "avg": 109.2}, {"day": "일", "avg": 77.6}]};
+const cfg={responsive:true,displayModeBar:false};
+const base={paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Pretendard, Noto Sans KR, Malgun Gothic, sans-serif',color:'#334155'},hoverlabel:{font:{family:'Pretendard, Noto Sans KR, sans-serif'}}};
+const grid='#e2e8f0', navy='#173b70', blue='#5b8bd0', amber='#d97706', orange='#c2410c', teal='#0f766e', slate='#94a3b8';
+const M=DATA.months, ms=M.map(d=>d.month), last=ms.length-1;
+const tone=ms.map((_,i)=>i===last?navy:'#a9bfe0');
+const fmt=(v,d=1)=>v.toLocaleString('ko-KR',{maximumFractionDigits:d});
+const yax=(t,extra={})=>({title:t,rangemode:'tozero',gridcolor:grid,zeroline:false,...extra});
+
+Plotly.newPlot('houseChart',[{x:ms,y:M.map(d=>d.households),type:'bar',marker:{color:tone},text:M.map(d=>d.households+'세대'),textposition:'outside',cliponaxis:false,hovertemplate:'%{x} %{y}세대<extra></extra>'}],
+ {...base,margin:{l:50,r:15,t:25,b:40},yaxis:yax('세대수')},cfg);
+Plotly.newPlot('totalChart',[{x:ms,y:M.map(d=>d.totalHours),type:'bar',marker:{color:tone},text:M.map(d=>fmt(d.totalHours)+'h'),textposition:'outside',cliponaxis:false,hovertemplate:'%{x} %{y:,.1f}h<extra></extra>'}],
+ {...base,margin:{l:60,r:15,t:25,b:40},yaxis:yax('시간')},cfg);
+Plotly.newPlot('avgChart',[
+ {x:ms,y:M.map(d=>d.mean),type:'bar',name:'평균',marker:{color:navy},text:M.map(d=>fmt(d.mean)),textposition:'outside',cliponaxis:false},
+ {x:ms,y:M.map(d=>d.median),type:'bar',name:'중앙값',marker:{color:blue},text:M.map(d=>fmt(d.median)),textposition:'outside',cliponaxis:false}
+],{...base,barmode:'group',margin:{l:50,r:15,t:30,b:40},yaxis:yax('시간'),legend:{orientation:'h',y:1.16}},cfg);
+Plotly.newPlot('overChart',[{x:ms,y:M.map(d=>d.over80),type:'bar',marker:{color:ms.map((_,i)=>i===last?orange:'#f3c3a6')},
+ text:M.map(d=>d.over80+'세대 · '+fmt(d.overRate)+'%'),textposition:'outside',cliponaxis:false,hovertemplate:'%{x} %{y}세대<extra></extra>'}],
+ {...base,margin:{l:50,r:15,t:25,b:40},yaxis:yax('세대수')},cfg);
+
+const N=M.filter(d=>d.near80);
+Plotly.newPlot('nearChart',[
+ {x:N.map(d=>d.month),y:N.map(d=>d.near80[0]),type:'bar',name:'60~70시간',marker:{color:'#f6c86b'},text:N.map(d=>d.near80[0]),textposition:'inside'},
+ {x:N.map(d=>d.month),y:N.map(d=>d.near80[1]),type:'bar',name:'70~80시간',marker:{color:amber},text:N.map(d=>d.near80[1]),textposition:'inside',insidetextfont:{color:'#fff'}},
+ {x:N.map(d=>d.month),y:N.map(d=>d.over80),type:'bar',name:'80시간 초과',marker:{color:orange},text:N.map(d=>d.over80),textposition:'inside',insidetextfont:{color:'#fff'}},
+ {x:N.map(d=>d.month),y:N.map(d=>d.near80[0]+d.near80[1]+d.over80),type:'scatter',mode:'text',text:N.map(d=>'60h 초과 '+(d.near80[0]+d.near80[1]+d.over80)+'세대'),textposition:'top center',showlegend:false,hoverinfo:'skip',cliponaxis:false}
+],{...base,barmode:'stack',margin:{l:50,r:15,t:30,b:40},yaxis:yax('세대수'),legend:{orientation:'h',y:1.12},hovermode:'x unified'},cfg);
+
+Plotly.newPlot('bandChart',M.map((d,i)=>{const t=d.bands.reduce((s,v)=>s+v,0);return {x:DATA.bands,y:d.bands.map(v=>v/t*100),customdata:d.bands,type:'bar',name:d.month,
+ marker:{color:i===last?navy:['#dbe5f3','#bccfea','#9db8e0','#7ea1d6','#5f8acc'][i%5]},hovertemplate:d.month+' %{x}<br>%{y:.1f}% (%{customdata}세대)<extra></extra>'}}),
+ {...base,barmode:'group',margin:{l:55,r:15,t:30,b:50},xaxis:{title:'월 이용시간 구간(시간)'},yaxis:yax('비율(%)'),legend:{orientation:'h',y:1.12}},cfg);
+
+const D=DATA.daily, weekend=D.map(d=>{const w=new Date(d.date).getDay();return w===0||w===6});
+Plotly.newPlot('dailyChart',[
+ {x:D.map(d=>d.label),y:D.map(d=>d.reserved),type:'bar',name:'방문예약',marker:{color:D.map((_,i)=>weekend[i]?'#0b2a52':navy)}},
+ {x:D.map(d=>d.label),y:D.map(d=>d.walkin),type:'bar',name:'현장입차',marker:{color:slate}}
+],{...base,barmode:'stack',margin:{l:50,r:15,t:30,b:70},xaxis:{tickangle:-60,tickfont:{size:10}},yaxis:yax('입차 건수'),legend:{orientation:'h',y:1.12},hovermode:'x unified'},cfg);
+Plotly.newPlot('weekdayChart',[{x:DATA.weekday.map(d=>d.day),y:DATA.weekday.map(d=>d.avg),type:'bar',marker:{color:DATA.weekday.map(d=>d.day==='토'||d.day==='일'?navy:blue)},
+ text:DATA.weekday.map(d=>fmt(d.avg)+'건'),textposition:'outside',cliponaxis:false,hovertemplate:'%{x}요일 평균 %{y}건<extra></extra>'}],
+ {...base,margin:{l:50,r:15,t:25,b:40},yaxis:yax('일평균 입차')},cfg);
+
+const B=DATA.buildings;
+Plotly.newPlot('buildingChart',[
+ {x:B.map(d=>d.building),y:B.map(d=>d.mean),type:'bar',name:'평균',marker:{color:navy},customdata:B.map(d=>d.households),hovertemplate:'%{x} 평균 %{y:.1f}h (%{customdata}세대)<extra></extra>'},
+ {x:B.map(d=>d.building),y:B.map(d=>d.median),type:'bar',name:'중앙값',marker:{color:blue},hovertemplate:'%{x} 중앙값 %{y:.1f}h<extra></extra>'},
+ {x:B.map(d=>d.building),y:B.map(d=>d.overRate),type:'scatter',mode:'lines+markers',name:'80시간 초과율',yaxis:'y2',line:{color:orange,width:2},hovertemplate:'%{x} 초과율 %{y:.1f}%<extra></extra>'}
+],{...base,barmode:'group',margin:{l:55,r:60,t:30,b:45},yaxis:yax('시간'),yaxis2:{title:'초과율(%)',overlaying:'y',side:'right',rangemode:'tozero',showgrid:false},legend:{orientation:'h',y:1.12}},cfg);
+</script><script type="application/json" id="unitVault">{"v": 1, "epk": "BJuLoQwowTaHrdWM/jAEFI5UrGtfeHSVFdtsd+GzuzjGVJaRT/Tx4a6iliArSBnnG+K+9kFuK0zxHYouPnUt/wA=", "iv": "c4ZJNv04fwYW+9kl", "ct": "LAe1A/BfEipR6d3dZ1awrjCgRPA4S8i7nP1jSo/QOykF5FVnphdVxCHTJH5FQjywkmpKczWBXXBQhe7Cyb9+T9c6ZXZMcyluGtxQkMr9+cEfzusOncA+OF8mvMWlwX44AZ9LXfRj1R+jwECq0lex2FNVAUOjvsc+dYwW7jAz0oxYGXUlshBtEI9TURWUYNNFnCVBX9bKD9uIJDI0bRDomcONSuSvOkAPzaod+7kqD8LFDrJgEstixVejHfun5tsVz5CMOOlvQLxI7VLVpM85qpXA5XHPBfhXqalfGJdgjVCcLPVWfLhOuF3JlJTIBkcRaf8vkY5JtOuAFVmP7DJHeTo/g/7cPSFwhll4foImTIB8vqirIQHWrZMe8Pp7K9He7jgj26CALQG7FZT9v2vivypwc2a+rSm81wgyP6TSa/fjJLfTDuonX4P3AYKwpc37gNEY9I/HrQtwGUsNJqOCOf54gWcIinpn0zukqCTz1XJ/h+lHVvz3or6tvKV4nG8lvWh37JWd0MDzJWzcw7+HXXxsSI3uzT2Yrw=="}</script>
+</body></html>

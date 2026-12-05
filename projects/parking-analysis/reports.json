@@ -125,6 +125,35 @@
       "published": "2026-11-04"
     },
     {
+      "slug": "2026-11",
+      "kpi": {
+        "households": 478,
+        "totalHours": 6568.3,
+        "mean": 13.74,
+        "median": 5.21,
+        "over80": 6,
+        "overRate": 1.26,
+        "max": 235.9,
+        "bands": [
+          311,
+          55,
+          59,
+          36,
+          11,
+          6
+        ],
+        "near80": [
+          5,
+          6
+        ]
+      },
+      "title": "2026년 11월",
+      "type": "monthly",
+      "file": "reports/2026-11.html",
+      "basis": "입·출차 원자료 (방문예약)",
+      "published": "2026-12-05"
+    },
+    {
       "slug": "2026-chuseok",
       "title": "2026 추석 특별판",
       "type": "special",
